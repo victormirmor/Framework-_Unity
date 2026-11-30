@@ -17,5 +17,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/space shooter/01_SpaceShooter.unity
     guid: 8b7224f1360790e42ad82967e5d4a5a5
+  - enabled: 1
+    path: Assets/Input System modern/demo/scenes/Demo.unity
+    guid: 06483fccc8604535b80d6a948a74a82e
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

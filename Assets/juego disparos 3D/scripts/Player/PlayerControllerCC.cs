@@ -1,4 +1,5 @@
 using UnityEngine;
+using Modern;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerControllerCC : MonoBehaviour

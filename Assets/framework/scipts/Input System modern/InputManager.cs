@@ -1,13 +1,19 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+namespace Modern{
+
 public static class InputManager
 {
     private static Player inputActions;
+    private const float AxisDeadzone = 0.2f;
 
-    private static Player Actions{
-        get{
-            if (inputActions == null){
+    private static Player Actions
+    {
+        get
+        {
+            if (inputActions == null)
+            {
                 inputActions = new Player();
                 inputActions.movement.Enable();
                 inputActions.UI.Enable();
@@ -16,27 +22,27 @@ public static class InputManager
         }
     }
 
-    /// Retorna el vector de movimiento 2D (Action: move)
-    public static Vector2 GetMoveVector() => Actions.movement.move.ReadValue<Vector2>();
+    /// Retorna el vector de movimiento 2D (Action: AnalogL)
+    public static Vector2 GetMoveVector() => Actions.movement.AnalogL.ReadValue<Vector2>();
 
-    /// Retorna el vector de cámara 2D (Action: Camera)
-    public static Vector2 GetCameraVector() => Actions.movement.Camera.ReadValue<Vector2>();
+    /// Retorna el vector de cámara 2D (Action: AnalogR)
+    public static Vector2 GetCameraVector() => Actions.movement.AnalogR.ReadValue<Vector2>();
 
-    /// Compatibilidad con ejes clásicos leyendo movimiento (Horizontal/Vertical) y cámara (MouseX/MouseY).
+    /// Compatibilidad con ejes clásicos con valores continuos.
     public static float GetAxis(string axisName)
     {
         Vector2 moveVector = GetMoveVector();
         Vector2 cameraVector = GetCameraVector();
 
-        switch (axisName){
-            // Movimiento principal
+        switch (axisName)
+        {
             case "Horizontal": return moveVector.x;
             case "Vertical":   return moveVector.y;
 
-            // Ejes de Cámara / Mouse
-            case "MouseX":     return cameraVector.x;
-            case "MouseY":     return cameraVector.y;
+            case "MouseX":
             case "CameraX":    return cameraVector.x;
+
+            case "MouseY":
             case "CameraY":    return cameraVector.y;
 
             default:
@@ -45,80 +51,76 @@ public static class InputManager
         }
     }
 
+    /// Compatibilidad con ejes clásicos sin suavizado (-1, 0 o 1).
+    public static float GetAxisRaw(string axisName)
+    {
+        float value = GetAxis(axisName);
+        if (Mathf.Abs(value) < AxisDeadzone) return 0f;
+        return Mathf.Sign(value);
+    }
+
     /// Detecta si el botón se presionó en el frame actual (WasPressedThisFrame).
-    public static bool GetButtonDown(string buttonName){
-        switch (buttonName){
-            // Acciones de disparo / ataque
-            case "Fire1":       return Actions.movement.Shoot1.WasPressedThisFrame();
-            case "Fire2":       return Actions.movement.Shoot2.WasPressedThisFrame();
-            case "Shoot1":      return Actions.movement.Shoot1.WasPressedThisFrame();
-            case "Shoot2":      return Actions.movement.Shoot2.WasPressedThisFrame();
-
-            // Acciones primarias
-            case "Action1":     return Actions.movement.Action1.WasPressedThisFrame();
-            case "Action2":     return Actions.movement.Action2.WasPressedThisFrame();
-            case "Action3":     return Actions.movement.Action3.WasPressedThisFrame();
-            case "Action4":     return Actions.movement.Action4.WasPressedThisFrame();
-
-            // Rotaciones
-            case "RotateLeft":  return Actions.movement.rotate_left.WasPressedThisFrame();
-            case "RotateRight": return Actions.movement.rotate_right.WasPressedThisFrame();
-            case "rotate_left": return Actions.movement.rotate_left.WasPressedThisFrame();
-            case "rotate_right":return Actions.movement.rotate_right.WasPressedThisFrame();
-
-            // Gatillos / Adicionales
-            case "AditionalL":  return Actions.movement.AditionalL.WasPressedThisFrame();
-            case "AditionalR":  return Actions.movement.AditionalR.WasPressedThisFrame();
-
-            // Menús / Vistas
-            case "Inventory":   return Actions.movement.Inventary.WasPressedThisFrame();
-            case "Map":         return Actions.movement.map.WasPressedThisFrame();
-            case "Cancel":      return Actions.UI.Cancel.WasPressedThisFrame();
-            case "Submit":      return Actions.UI.Submit.WasPressedThisFrame();
-
-            default:
-                Debug.LogWarning($"[InputManager] El botón Down '{buttonName}' no está mapeado.");
-                return false;
-        }
+    public static bool GetButtonDown(string buttonName)
+    {
+        InputAction action = GetAction(buttonName);
+        return action != null && action.WasPressedThisFrame();
     }
 
     /// Detecta si el botón se mantiene presionado (IsPressed).
-    public static bool GetButton(string buttonName){
-        switch (buttonName)
-        {
-            case "Fire1":       return Actions.movement.Shoot1.IsPressed();
-            case "Fire2":       return Actions.movement.Shoot2.IsPressed();
-            case "Shoot1":      return Actions.movement.Shoot1.IsPressed();
-            case "Shoot2":      return Actions.movement.Shoot2.IsPressed();
-            case "Action1":     return Actions.movement.Action1.IsPressed();
-            case "Action2":     return Actions.movement.Action2.IsPressed();
-            case "Action3":     return Actions.movement.Action3.IsPressed();
-            case "Action4":     return Actions.movement.Action4.IsPressed();
-            case "RotateLeft":  return Actions.movement.rotate_left.IsPressed();
-            case "RotateRight": return Actions.movement.rotate_right.IsPressed();
-            case "AditionalL":  return Actions.movement.AditionalL.IsPressed();
-            case "AditionalR":  return Actions.movement.AditionalR.IsPressed();
-            default:
-                Debug.LogWarning($"[InputManager] El botón Held '{buttonName}' no está mapeado.");
-                return false;
-        }
+    public static bool GetButton(string buttonName)
+    {
+        InputAction action = GetAction(buttonName);
+        return action != null && action.IsPressed();
     }
 
     /// Detecta si el botón se soltó en el frame actual (WasReleasedThisFrame).
-    public static bool GetButtonUp(string buttonName){
+    public static bool GetButtonUp(string buttonName)
+    {
+        InputAction action = GetAction(buttonName);
+        return action != null && action.WasReleasedThisFrame();
+    }
+
+    /// Centraliza el mapeo de nombres de botones hacia la InputAction correspondiente.
+    private static InputAction GetAction(string buttonName)
+    {
         switch (buttonName)
         {
-            case "Fire1":       return Actions.movement.Shoot1.WasReleasedThisFrame();
-            case "Fire2":       return Actions.movement.Shoot2.WasReleasedThisFrame();
-            case "Shoot1":      return Actions.movement.Shoot1.WasReleasedThisFrame();
-            case "Shoot2":      return Actions.movement.Shoot2.WasReleasedThisFrame();
-            case "Action1":     return Actions.movement.Action1.WasReleasedThisFrame();
-            case "Action2":     return Actions.movement.Action2.WasReleasedThisFrame();
-            case "Action3":     return Actions.movement.Action3.WasReleasedThisFrame();
-            case "Action4":     return Actions.movement.Action4.WasReleasedThisFrame();
+            // Gatillos / Disparo (Triggers)
+            case "Fire1":
+            case "Shoot1":
+            case "ShootR":       return Actions.movement.ShootR;
+
+            case "Fire2":
+            case "Shoot2":
+            case "ShootL":       return Actions.movement.ShootL;
+
+            // Acciones primarias
+            case "Action1":      return Actions.movement.Action1;
+            case "Action2":      return Actions.movement.Action2;
+            case "Action3":      return Actions.movement.Action3;
+            case "Action4":      return Actions.movement.Action4;
+
+            // Bumpers (antes Rotaciones / Adicionales)
+            case "BumperL":
+            case "RotateLeft":
+            case "rotate_left":
+            case "AditionalL":   return Actions.movement.BumperL;
+
+            case "BumperR":
+            case "RotateRight":
+            case "rotate_right":
+            case "AditionalR":   return Actions.movement.BumperR;
+
+            // Menús / Vistas
+            case "Inventory":    return Actions.movement.Inventory;
+            case "Map":          return Actions.movement.map;
+            case "Cancel":       return Actions.UI.Cancel;
+            case "Submit":       return Actions.UI.Submit;
+
             default:
-                Debug.LogWarning($"[InputManager] El botón Up '{buttonName}' no está mapeado.");
-                return false;
+                Debug.LogWarning($"[InputManager] El botón '{buttonName}' no está mapeado.");
+                return null;
         }
     }
+}
 }
