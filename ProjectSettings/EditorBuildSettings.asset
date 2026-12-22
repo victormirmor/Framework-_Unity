@@ -18,7 +18,10 @@ EditorBuildSettings:
     path: Assets/Scenes/space shooter/01_SpaceShooter.unity
     guid: 8b7224f1360790e42ad82967e5d4a5a5
   - enabled: 1
-    path: Assets/Input System modern/demo/scenes/Demo.unity
-    guid: 06483fccc8604535b80d6a948a74a82e
-  m_configObjects: {}
+    path: Assets/Scenes/Demo.unity
+    guid: 95e5baee6fcf6cde0ad46ac307bc85da
+  m_configObjects:
+    com.unity.adaptiveperformance.google.android.provider_settings: {fileID: 0}
+    com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 38a1b2cbddf5fb54890ad9027ed4b688, type: 2}
+    com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: ee703caead661ac498c92743bf9c15de, type: 2}
   m_UseUCBPForAssetBundles: 0
